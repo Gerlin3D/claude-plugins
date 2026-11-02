@@ -1,7 +1,7 @@
 export const meta = {
   name: 'run',
   description: 'Plan → implement → review → verify findings → fix → checks, each stage on the model that fits it',
-  whenToUse: 'Started by /pipeline:implement. args: { task: string, decisions?: string, maxReviewRounds?: number }. Returns status "blocked" when the brief has open blocking decisions.',
+  whenToUse: 'Not a slash command: started by /pipeline:implement via scriptPath. args: { task: string, decisions?: string, maxReviewRounds?: number }. Returns status "blocked" when the brief has open blocking decisions.',
   phases: [
     { title: 'Discovery', detail: 'read-only code map', model: 'haiku' },
     { title: 'Design', detail: 'implementation brief with blocking decisions', model: 'fable' },
@@ -269,24 +269,37 @@ for (let round = 1; round <= maxRounds; round++) {
     log(`Verifying ${serious.length} finding(s) with two refuters each`)
     // Barrier is intentional: the fix stage needs the full confirmed list at once.
     // A refuter that errors out resolves to null and is simply not counted as a vote.
+    // Two refuters with different lenses, not two copies of one prompt: the same model
+    // asked the same question twice tends to fail the same way.
+    const REFUTER_LENSES = [
+      {
+        name: 'code',
+        instruction: 'Refute through the CODE. Prove that the described failure cannot happen given the surrounding code: callers, guards, types, invariants enforced upstream, existing tests. Read the referenced location and every path that reaches it. Ignore whether a rule or the brief is being violated — that is the other refuter\'s job.',
+      },
+      {
+        name: 'rules',
+        instruction: 'Refute through the RULES and the BRIEF. Prove that the rule the reviewer invokes does not exist in the project\'s sources of truth (AGENTS.md, CLAUDE.md, the docs they name, .claude/skills), or that the brief explicitly requires this behavior, or that the reviewer misread the diff (wrong file, old version, hunk out of context). Do not re-analyze whether the code is correct in the abstract — that is the other refuter\'s job.',
+      },
+    ]
     const judged = await parallel(serious.map((f) => () =>
-      parallel([0, 1].map((i) => () =>
+      parallel(REFUTER_LENSES.map((lens) => () =>
         agent(
           [
-            `Refuter ${i + 1} of 2. Try to prove this review finding wrong. If you cannot do so confidently, answer refuted=false.`,
+            `You are the "${lens.name}" refuter, one of two with different lenses. Try to prove this review finding wrong. If you cannot do so confidently through your lens, answer refuted=false — do not borrow the other lens.`,
+            lens.instruction,
             fmtFinding(f),
             `Brief the change was judged against:\n\n${brief.brief}`,
           ].join('\n\n'),
-          { agentType: 'pipeline:finding-verifier', label: `verify ${f.id} #${i + 1}`, phase: 'Verify findings', schema: VERDICT_SCHEMA },
-        ),
+          { agentType: 'pipeline:finding-verifier', label: `verify ${f.id} (${lens.name})`, phase: 'Verify findings', schema: VERDICT_SCHEMA },
+        ).then((v) => (v ? { ...v, lens: lens.name } : null)),
       )).then((votes) => ({ f, votes: votes.filter(Boolean) })),
     ))
     for (const j of judged.filter(Boolean)) {
       const refutes = j.votes.filter((v) => v.refuted).length
       if (j.votes.length > 0 && refutes === j.votes.length) {
-        refuted.push({ ...j.f, refutation: j.votes.map((v) => v.reasoning) })
+        refuted.push({ ...j.f, refutation: j.votes.map((v) => `[${v.lens}] ${v.reasoning}`) })
       } else {
-        confirmed.push({ ...j.f, disputed: refutes > 0, verifierNotes: j.votes.map((v) => v.reasoning) })
+        confirmed.push({ ...j.f, disputed: refutes > 0, verifierNotes: j.votes.map((v) => `[${v.lens}] ${v.refuted ? 'refuted' : 'stands'}: ${v.reasoning}`) })
       }
     }
     log(`${confirmed.length} confirmed, ${refuted.length} refuted`)

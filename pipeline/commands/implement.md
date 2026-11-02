@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 Проведи задачу `$ARGUMENTS` через workflow плагина pipeline.
 
-1. Вызови инструмент Workflow с `name: "pipeline:run"` и `args: { "task": "<текст задачи дословно>" }`. Если workflow по этому имени не находится, вызови его файлом: `scriptPath: "${CLAUDE_PLUGIN_ROOT}/workflows/run.js"` с теми же `args`. Сам агентов не запускай и код не пиши — всё делает workflow.
+1. Вызови инструмент Workflow с `scriptPath: "${CLAUDE_PLUGIN_ROOT}/scripts/run.js"` и `args: { "task": "<текст задачи дословно>" }`. Сам агентов не запускай и код не пиши — всё делает workflow.
 2. Результат со `status: "blocked"`: покажи пользователю `brief` коротко и список `blockingDecisions` (вопрос, варианты, рекомендация архитектора). Дождись ответов. Затем перезапусти workflow с `args: { "task": "<та же задача>", "decisions": "<ответы пользователя дословно>" }` и `resumeFromRunId` предыдущего запуска, чтобы карта кода не собиралась заново. До решения пользователя код не писать.
 3. Результат со `status: "approved"`, `"approved_with_failing_checks"` или `"unresolved_findings"`: отчитайся по полям результата —
    - что изменено (`filesTouched`, `implementation`, `fixes`);

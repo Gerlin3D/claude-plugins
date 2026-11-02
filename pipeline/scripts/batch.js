@@ -1,9 +1,9 @@
 export const meta = {
   name: 'batch',
-  description: 'Run a series of steps, each through the full pipeline:run (plan → implement → review → fix → checks), one after another',
-  whenToUse: 'Started by /pipeline:batch. args: { steps: [{ title, task, decisions? }], commit?: boolean, stopOnFailure?: boolean, stopOnBlocked?: boolean, finalReview?: boolean, baseRef?: string, runScriptPath?: string }',
+  description: 'Run a series of steps, each through the full step pipeline (plan → implement → review → fix → checks), one after another',
+  whenToUse: 'Not a slash command: started by /pipeline:batch via scriptPath. args: { steps: [{ title, task, decisions? }], commit?: boolean, stopOnFailure?: boolean, stopOnBlocked?: boolean, finalReview?: boolean, baseRef?: string, runScriptPath?: string }',
   phases: [
-    { title: 'Steps', detail: 'one pipeline:run per step, sequential' },
+    { title: 'Steps', detail: 'one step pipeline per step, sequential' },
     { title: 'Final review', detail: 'whole-branch review without a brief: diff + project rules', model: 'opus' },
   ],
 }
@@ -68,14 +68,10 @@ const COMMIT_SCHEMA = {
 // ---------- helpers ----------
 
 async function runStep(stepArgs) {
-  // Prefer the plugin-namespaced name; fall back to the script path the command passed in.
-  try {
-    return await workflow('pipeline:run', stepArgs)
-  } catch (e) {
-    if (!runScriptPath) throw e
-    log(`workflow "pipeline:run" not resolvable by name (${e && e.message ? e.message : e}); using scriptPath`)
-    return await workflow({ scriptPath: runScriptPath }, stepArgs)
-  }
+  // The step script lives in the plugin's scripts/ folder, which is deliberately NOT a
+  // registered workflow (so it does not show up as a slash command); the command passes its path.
+  if (!runScriptPath) throw new Error('args.runScriptPath is required: absolute path to the plugin\'s scripts/run.js')
+  return await workflow({ scriptPath: runScriptPath }, stepArgs)
 }
 
 function commitMessage(step, index) {
@@ -99,13 +95,13 @@ for (let i = 0; i < steps.length; i++) {
   try {
     res = await runStep({ task: String(step.task), decisions: step.decisions ? String(step.decisions) : undefined })
   } catch (e) {
-    results.push({ index: i + 1, title, status: 'error', message: `pipeline:run threw: ${e && e.message ? e.message : e}` })
+    results.push({ index: i + 1, title, status: 'error', message: `step pipeline threw: ${e && e.message ? e.message : e}` })
     stoppedAt = i + 1
     stopReason = 'pipeline error'
     break
   }
   if (!res) {
-    results.push({ index: i + 1, title, status: 'error', message: 'pipeline:run returned nothing' })
+    results.push({ index: i + 1, title, status: 'error', message: 'step pipeline returned nothing' })
     stoppedAt = i + 1
     stopReason = 'pipeline returned nothing'
     break

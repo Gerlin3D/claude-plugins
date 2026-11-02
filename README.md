@@ -81,15 +81,8 @@ previous version of the plugin.
   `CLAUDE_CODE_DISABLE_WORKFLOWS` must not be set.
 - Access to the `haiku`, `sonnet`, `opus` and `fable` model tiers, which the
   stages are pinned to.
-- In the current Claude Code build the plugin's workflow scripts are not found by
-  name; copy them into the project once and the commands fall back to that path:
-
-  ```
-  mkdir .local/pipeline
-  cp <plugin cache>/pipeline/workflows/*.js .local/pipeline/
-  ```
-
-  See [pipeline/README.md](pipeline/README.md), section "Running the workflows".
+- The session must be allowed to read the plugin folder: the commands start the
+  pipeline scripts by path. A first run may ask for that permission once.
 
 ## Project rules stay in the project
 
@@ -102,7 +95,7 @@ they run in — `AGENTS.md`, `CLAUDE.md`, the documents those point to, and
 ```
 .claude-plugin/marketplace.json   # the marketplace manifest: one entry per plugin
 codex/                            # plugin: .claude-plugin/plugin.json, commands/, scripts/
-pipeline/                         # plugin: .claude-plugin/plugin.json, agents/, commands/, workflows/
+pipeline/                         # plugin: .claude-plugin/plugin.json, agents/, commands/, scripts/
 ```
 
 Each plugin is self-contained in its folder and versioned in its own
