@@ -16,7 +16,7 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/codex-review.mjs" $ARGUMENTS
 
 Аргументы передавай как есть — обёртка сама разбирает `uncommitted`, `base <branch>`, `commit <sha>`, голый sha/имя ветки и любой свободный текст (он становится фокусом ревью). Без аргументов: dirty tree → `--uncommitted`, чистое дерево → базовая ветка (`CODEX_REVIEW_BASE`, иначе первая существующая из `dev` / `main` / `master`).
 
-По умолчанию обёртка закрепляет `gpt-5.6-sol` с reasoning effort `high`. Разовый запуск можно переопределить через `--model` и `--reasoning-effort`.
+По умолчанию обёртка закрепляет `gpt-6.2-sol` с reasoning effort `high`. Разовый запуск можно переопределить через `--model` и `--reasoning-effort`.
 
 Ревью идёт минуты, поэтому запускай **в фоне** (`run_in_background: true`) и продолжай работу — уведомление о завершении придёт само. Если пользователь просил результат здесь и сейчас, запускай в foreground с таймаутом 600000 мс.
 

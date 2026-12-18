@@ -19,7 +19,7 @@ Options:
 Environment:
   CODEX_BIN            Explicit path to the Codex executable
   CODEX_PLAN_REVIEW_MODEL
-                       Plan review model (default: CODEX_REVIEW_MODEL or gpt-5.6-sol)
+                       Plan review model (default: CODEX_REVIEW_MODEL or gpt-6.2-sol)
   CODEX_PLAN_REVIEW_REASONING_EFFORT
                        Plan review reasoning effort (default: medium)
 `
@@ -52,7 +52,7 @@ const model =
   valueFor('--model') ??
   process.env.CODEX_PLAN_REVIEW_MODEL ??
   process.env.CODEX_REVIEW_MODEL ??
-  'gpt-5.6-sol'
+  'gpt-6.2-sol'
 const reasoningEffort =
   valueFor('--reasoning-effort') ??
   process.env.CODEX_PLAN_REVIEW_REASONING_EFFORT ??

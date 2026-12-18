@@ -12,7 +12,7 @@ With no arguments, use the implementation plan Claude has just produced in this 
 is only partially specified, first turn it into a concise, implementation-ready plan; do not invent
 requirements. `$ARGUMENTS` is optional review focus, not a path.
 
-The wrapper defaults to `gpt-5.6-sol` with reasoning effort `medium`. It performs a targeted review:
+The wrapper defaults to `gpt-6.2-sol` with reasoning effort `medium`. It performs a targeted review:
 root repository instructions plus at most 30 files explicitly referenced by the plan or needed to
 validate a material risk. A one-off run can override the model or effort with `--model` or
 `--reasoning-effort`.

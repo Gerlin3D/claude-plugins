@@ -27,7 +27,7 @@ local clone path.
 /codex:plan-review focus on queue idempotency
 ```
 
-Both commands default to `gpt-5.6-sol`, independently of the model selected in another Codex
+Both commands default to `gpt-6.2-sol`, independently of the model selected in another Codex
 session. `/codex:review` uses reasoning effort `high`; `/codex:plan-review` uses `medium` and a
 targeted repository scope capped at 30 files. Use `--model` or `--reasoning-effort` for a one-off
 override.
@@ -51,9 +51,9 @@ one exception and travels as a prompt.
 
 - `CODEX_BIN` — explicit path to the codex executable
 - `CODEX_REVIEW_BASE` — default base branch for a clean tree (else dev/main/master)
-- `CODEX_REVIEW_MODEL` — code review model and fallback plan-review model (default: `gpt-5.6-sol`)
+- `CODEX_REVIEW_MODEL` — code review model and fallback plan-review model (default: `gpt-6.2-sol`)
 - `CODEX_REVIEW_REASONING_EFFORT` — code review reasoning effort (default: `high`)
-- `CODEX_PLAN_REVIEW_MODEL` — plan-review model (default: `CODEX_REVIEW_MODEL` or `gpt-5.6-sol`)
+- `CODEX_PLAN_REVIEW_MODEL` — plan-review model (default: `CODEX_REVIEW_MODEL` or `gpt-6.2-sol`)
 - `CODEX_PLAN_REVIEW_REASONING_EFFORT` — plan-review reasoning effort (default: `medium`)
 
 On Windows, the wrappers resolve `CODEX_BIN`, then PATH, then the newest installed VS Code Codex

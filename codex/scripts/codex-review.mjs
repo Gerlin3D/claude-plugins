@@ -41,7 +41,7 @@ because "codex review" refuses a prompt together with --uncommitted / --base /
 Environment:
   CODEX_BIN              explicit path to the codex executable
   CODEX_REVIEW_BASE      default base branch used for a clean tree
-  CODEX_REVIEW_MODEL     review model (default: gpt-5.6-sol)
+  CODEX_REVIEW_MODEL     review model (default: gpt-6.2-sol)
   CODEX_REVIEW_REASONING_EFFORT
                          review reasoning effort (default: high)
 `
@@ -79,7 +79,7 @@ const flag = name => {
   return value
 }
 
-const model = flag('--model') ?? process.env.CODEX_REVIEW_MODEL ?? 'gpt-5.6-sol'
+const model = flag('--model') ?? process.env.CODEX_REVIEW_MODEL ?? 'gpt-6.2-sol'
 const reasoningEffort =
   flag('--reasoning-effort') ??
   process.env.CODEX_REVIEW_REASONING_EFFORT ??
